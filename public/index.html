@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestor de Tareas - To-Do List</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0a0e27 0%, #16213e 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        color: #e0e0e0;
+      }
+
+      .container {
+        background: #1a1a2e;
+        border-radius: 12px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+        padding: 40px;
+        width: 100%;
+        max-width: 500px;
+        border: 1px solid #0f3460;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        font-size: 28px;
+        color: #00d4ff;
+        text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: #888;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+      }
+
+      .input-section {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+      }
+
+      #taskInput {
+        flex: 1;
+        padding: 12px 16px;
+        background: #0f3460;
+        border: 2px solid #0f3460;
+        border-radius: 8px;
+        color: #e0e0e0;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      #taskInput:focus {
+        border-color: #00d4ff;
+        background: #1a3f5a;
+        box-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+      }
+
+      #taskInput::placeholder {
+        color: #666;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      #addBtn {
+        background: linear-gradient(135deg, #00d4ff 0%, #0084cc 100%);
+        color: #000;
+        min-width: 100px;
+      }
+
+      #addBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+      }
+
+      #addBtn:active {
+        transform: translateY(0);
+      }
+
+      .tasks-section {
+        min-height: 200px;
+      }
+
+      .tasks-header {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #0f3460;
+      }
+
+      .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        background: #16213e;
+        border-radius: 8px;
+        border-left: 3px solid #00d4ff;
+        transition: all 0.3s ease;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .task-item:hover {
+        background: #1f2e4a;
+        transform: translateX(4px);
+        box-shadow: 0 2px 8px rgba(0, 212, 255, 0.2);
+      }
+
+      .task-item.completed {
+        opacity: 0.6;
+        border-left-color: #4ade80;
+      }
+
+      .task-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #00d4ff;
+        flex-shrink: 0;
+      }
+
+      .task-text {
+        flex: 1;
+        word-break: break-word;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .task-item.completed .task-text {
+        text-decoration: line-through;
+        color: #888;
+      }
+
+      .task-delete-btn {
+        background: linear-gradient(135deg, #ff006e 0%, #d5004b 100%);
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+      }
+
+      .task-delete-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 3px 10px rgba(255, 0, 110, 0.4);
+      }
+
+      .task-delete-btn:active {
+        transform: scale(0.98);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+      }
+
+      .empty-state-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+        opacity: 0.5;
+      }
+
+      .empty-state-text {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        gap: 15px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #0f3460;
+        text-align: center;
+      }
+
+      .stat-item {
+        flex: 1;
+      }
+
+      .stat-number {
+        font-size: 22px;
+        font-weight: bold;
+        color: #00d4ff;
+      }
+
+      .stat-label {
+        font-size: 11px;
+        color: #666;
+        margin-top: 4px;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 25px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .input-section {
+          flex-direction: column;
+        }
+
+        #addBtn {
+          min-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>📝 Mis Tareas</h1>
+        <p class="subtitle">Gestor de tareas minimalista</p>
+      </header>
+
+      <div class="input-section">
+        <input
+          type="text"
+          id="taskInput"
+          placeholder="Agregar nueva tarea..."
+          autocomplete="off"
+        />
+        <button id="addBtn" class="btn">Agregar</button>
+      </div>
+
+      <div class="tasks-section">
+        <div class="tasks-header">Tareas</div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-number" id="totalTasks">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="completedTasks">0</div>
+          <div class="stat-label">Completadas</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="pendingTasks">0</div>
+          <div class="stat-label">Pendientes</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Variables globales
+      const taskInput = document.getElementById("taskInput");
+      const addBtn = document.getElementById("addBtn");
+      const taskList = document.getElementById("taskList");
+      const totalTasksEl = document.getElementById("totalTasks");
+      const completedTasksEl = document.getElementById("completedTasks");
+      const pendingTasksEl = document.getElementById("pendingTasks");
+
+      // Función para obtener todas las tareas del servidor
+      async function fetchTasks() {
+        try {
+          const response = await fetch("/api/tasks");
+          if (!response.ok) throw new Error("Error al obtener tareas");
+          return await response.json();
+        } catch (error) {
+          console.error("Error:", error);
+          return [];
+        }
+      }
+
+      // Función para agregar una nueva tarea al servidor
+      async function addTask(title) {
+        try {
+          const response = await fetch("/api/tasks", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ title }),
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            alert(errorData.error || "Error al agregar la tarea");
+            return null;
+          }
+
+          return await response.json();
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Error al agregar la tarea");
+          return null;
+        }
+      }
+
+      // Función para actualizar una tarea (marcar como completada)
+      async function updateTask(id, completed) {
+        try {
+          const response = await fetch(`/api/tasks/${id}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ completed }),
+          });
+
+          if (!response.ok) throw new Error("Error al actualizar la tarea");
+          return await response.json();
+        } catch (error) {
+          console.error("Error:", error);
+          return null;
+        }
+      }
+
+      // Función para eliminar una tarea
+      async function deleteTask(id) {
+        try {
+          const response = await fetch(`/api/tasks/${id}`, {
+            method: "DELETE",
+          });
+
+          if (!response.ok) throw new Error("Error al eliminar la tarea");
+          return await response.json();
+        } catch (error) {
+          console.error("Error:", error);
+          return null;
+        }
+      }
+
+      // Función para renderizar las tareas en el DOM
+      function renderTasks(tasks) {
+        taskList.innerHTML = "";
+
+        if (tasks.length === 0) {
+          taskList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">✨</div>
+            <div class="empty-state-text">No hay tareas. ¡Crea una nueva!</div>
+          </div>
+        `;
+          updateStats(tasks);
+          return;
+        }
+
+        tasks.forEach((task) => {
+          const taskEl = document.createElement("div");
+          taskEl.className = `task-item ${task.completed ? "completed" : ""}`;
+          taskEl.dataset.taskId = task.id;
+
+          taskEl.innerHTML = `
+          <input
+            type="checkbox"
+            class="task-checkbox"
+            ${task.completed ? "checked" : ""}
+            onchange="handleTaskToggle(this)"
+          />
+          <span class="task-text">${escapeHtml(task.title)}</span>
+          <button class="task-delete-btn" onclick="handleTaskDelete(this)">
+            Eliminar
+          </button>
+        `;
+
+          taskList.appendChild(taskEl);
+        });
+
+        updateStats(tasks);
+      }
+
+      // Función para actualizar estadísticas
+      function updateStats(tasks) {
+        const completed = tasks.filter((t) => t.completed).length;
+        const pending = tasks.length - completed;
+
+        totalTasksEl.textContent = tasks.length;
+        completedTasksEl.textContent = completed;
+        pendingTasksEl.textContent = pending;
+      }
+
+      // Función para escapar HTML y prevenir XSS
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // Manejador para agregar tarea
+      async function handleAddTask() {
+        const title = taskInput.value.trim();
+
+        if (!title) {
+          taskInput.focus();
+          return;
+        }
+
+        addBtn.disabled = true;
+        addBtn.textContent = "Agregando...";
+
+        await addTask(title);
+        taskInput.value = "";
+        taskInput.focus();
+
+        // Recargar las tareas
+        const tasks = await fetchTasks();
+        renderTasks(tasks);
+
+        addBtn.disabled = false;
+        addBtn.textContent = "Agregar";
+      }
+
+      // Manejador para marcar tarea como completada
+      async function handleTaskToggle(checkbox) {
+        const taskEl = checkbox.closest(".task-item");
+        const taskId = parseInt(taskEl.dataset.taskId);
+        const isCompleted = checkbox.checked;
+
+        await updateTask(taskId, isCompleted);
+
+        // Recargar las tareas
+        const tasks = await fetchTasks();
+        renderTasks(tasks);
+      }
+
+      // Manejador para eliminar tarea
+      async function handleTaskDelete(deleteBtn) {
+        const taskEl = deleteBtn.closest(".task-item");
+        const taskId = parseInt(taskEl.dataset.taskId);
+        const taskTitle = taskEl.querySelector(".task-text").textContent;
+
+        if (
+          confirm(
+            `¿Estás seguro de que quieres eliminar la tarea: "${taskTitle}"?`,
+          )
+        ) {
+          deleteBtn.disabled = true;
+          deleteBtn.textContent = "Eliminando...";
+
+          await deleteTask(taskId);
+
+          // Recargar las tareas
+          const tasks = await fetchTasks();
+          renderTasks(tasks);
+        }
+      }
+
+      // Event listeners
+      addBtn.addEventListener("click", handleAddTask);
+      taskInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          handleAddTask();
+        }
+      });
+
+      // Cargar tareas al iniciar
+      async function init() {
+        const tasks = await fetchTasks();
+        renderTasks(tasks);
+      }
+
+      init();
+    </script>
+  </body>
+</html>

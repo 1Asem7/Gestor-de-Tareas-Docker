@@ -1,0 +1,56 @@
+### Variables
+@baseUrl = http://localhost:3000
+@taskId = 1716475200000
+
+### Obtener todas las tareas
+GET {{baseUrl}}/api/tasks
+
+###
+
+### Agregar una nueva tarea
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Mi primera tarea"
+}
+
+###
+
+### Agregar otra tarea
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Estudiar Docker"
+}
+
+###
+
+### Marcar una tarea como completada
+PUT {{baseUrl}}/api/tasks/1716475200000
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+###
+
+### Actualizar el título de una tarea
+PUT {{baseUrl}}/api/tasks/1716475200000
+Content-Type: application/json
+
+{
+  "title": "Tarea actualizada"
+}
+
+###
+
+### Eliminar una tarea
+DELETE {{baseUrl}}/api/tasks/1716475200000
+
+###
+
+### Obtener tareas después de eliminar
+GET {{baseUrl}}/api/tasks

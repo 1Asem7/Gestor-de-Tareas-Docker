@@ -1,0 +1,39 @@
+# Dependencias
+node_modules/
+package-lock.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Entorno
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Datos locales
+tasks.json
+
+# Build
+dist/
+build/
+
+# Node
+.npm
+.node-gyp
+
+# Misc
+.cache/
+temp/
+tmp/
